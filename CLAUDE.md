@@ -919,21 +919,21 @@ Things to remember:
 - **Statistics.** `/api/match` log lines now carry `engine=db|memory` and `api_stats.engine`
   records it per request, so the two can be compared (`sql/stats/report.sql`; the daily rollup
   does not split by engine, use the raw rows, kept 30 days).
-- **Production results so far (checked 2026-11-25, from `api_compare` and `api_stats`).** Since
-  `MATCH_ENGINE=compare` went on (2026-11-15 13:10 UTC) there are 654 verdicts: 651 `match`
-  (577 image, 74 video), 0 `mismatch` and 3 `error`. The 3 errors are all from 2026-11-19 16:54 UTC
+- **Production results so far (checked 2026-12-02, from `api_compare` and `api_stats`).** Since
+  `MATCH_ENGINE=compare` went on (2026-11-15 13:10 UTC) there are 897 verdicts: 894 `match`
+  (805 image, 89 video), 0 `mismatch` and 3 `error`. The 3 errors are all from 2026-11-19 16:54 UTC
   (wa ids 14280 and 14281): the database side of the check, `match_hashes_image` in `exact` mode,
   hit the statement timeout, so there was nothing to compare; they are not disagreements. No compare
-  returned more than 8 `hashes` / `partner` rows, so the 50-row cap, ties and the live delta
+  returned more than 11 `hashes` / 7 `partner` rows, so the 50-row cap, ties and the live delta
   (rows added after the index was loaded) have still not been exercised in production, only in the
-  parity test. The latest verdict was 2026-11-25 15:24 UTC, so compare was still on then
+  parity test. The latest verdict was 2026-12-01 08:02 UTC, so compare was still on then
   (`MATCH_ENGINE=memory` had not been set yet). `rpc` time over the last 30 days (successful
-  requests): in-memory fast image p50 91 ms / p90 193 ms (n=631) and fast video p50 94 ms / p90
-  175 ms (n=78); database fast image p50 3.0 s / p90 6.7 s (n=107) and fast video p50 4.1 s /
-  p90 8.8 s (n=11), where the database rows include fresh-instance fallbacks and cold
-  connections. Total request time: in-memory p50 about 0.35 s, database p50 about 4.5 s. 4
-  `/api/match` requests failed in total, all in `wide` mode (3 on 2026-11-14, 1 on 2026-11-20, none
-  since); failed rows do not record the engine.
+  requests): in-memory fast image p50 89 ms / p90 190 ms (n=859) and fast video p50 93 ms / p90
+  176 ms (n=93); database fast image p50 3.4 s / p90 6.6 s (n=139) and fast video p50 4.7 s /
+  p90 8.7 s (n=15), where the database rows include fresh-instance fallbacks and cold
+  connections. Total request time: in-memory p50 about 0.33 s (image) / 0.39 s (video), database
+  p50 about 4.6 s / 5.3 s. 4 `/api/match` requests failed in total, all in `wide` mode (3 on
+  2026-11-14, 1 on 2026-11-20, none since); failed rows do not record the engine.
 - **Parity test.** `scripts/hash_index_parity/` runs the engine against the real SQL functions
   on a local Postgres 16 with pgvector 0.8 (synthetic clustered hashes, 4,000 checks over image
   and video searches in both tables, multi-chunk loading and the delta update). Result on
